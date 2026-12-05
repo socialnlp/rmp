@@ -100,8 +100,8 @@ def get_rewards(model_name, dataset_name, configuration, data, use_cuda=False, b
         datum = datum.loc[datum.index > last_index]
         n_datum = len(datum)
         if n_datum == 0:
-            print(f"All generated!")
-            return
+            print(f"All generated: {file_name}")
+            continue
 
         if n_temp is None:
             splits = [np.arange(n_datum)]
