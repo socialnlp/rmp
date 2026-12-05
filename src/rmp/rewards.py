@@ -443,10 +443,12 @@ class GPTRewardModel(nn.Module):
         )
         hidden_states = transformer_outputs[0]
         rewards = self.v_head(hidden_states).squeeze(-1)
-        c_inds = (input_ids == self.PAD_ID).nonzero()
-        all_scores = torch.tensor([input_ids.shape[1]] * bs)
-        all_scores.put_(c_inds[:,0], c_inds[:, 1])
-        return rewards[np.arange(bs), all_scores-1]
+        if attention_mask is None:
+            attention_mask = torch.ones_like(input_ids)
+        # index of the last real (non-pad) token in each row, for either padding side
+        seq_len = attention_mask.shape[1]
+        ends = seq_len - 1 - attention_mask.flip(dims=[1]).argmax(dim=1)
+        return rewards[torch.arange(bs, device=rewards.device), ends.to(rewards.device)]
 
 
 ###########
